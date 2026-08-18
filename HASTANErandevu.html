@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etik Hastanesi Randevu Sistemi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#182230}
+header{background:#fff;border-bottom:1px solid #e5e9f0;padding:18px 22px;position:sticky;top:0;z-index:2}
+.brand{font-size:22px;font-weight:700}.sub{color:#667085;font-size:13px;margin-top:4px}
+main{max-width:980px;margin:28px auto;padding:0 16px}.card{background:#fff;border:1px solid #e5e9f0;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #00000008}
+h2{margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;border:1px solid #d7dce5;border-radius:10px;font-size:15px;background:#fff}
+.full{grid-column:1/-1}
+button{border:0;border-radius:10px;padding:13px 18px;background:#1769e0;color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#eef2f7;color:#344054}.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.slot{padding:9px 12px;border:1px solid #ccd4df;border-radius:9px;background:white;color:#344054;cursor:pointer}.slot.selected{background:#1769e0;color:white;border-color:#1769e0}.slot.taken{background:#f1f3f5;color:#98a2b3;cursor:not-allowed;text-decoration:line-through}
+.notice{padding:12px;border-radius:10px;background:#eef7ff;color:#155eef;margin-bottom:15px;display:none}
+.success{background:#ecfdf3;color:#027a48}.admin table{width:100%;border-collapse:collapse}.admin th,.admin td{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;align-items:center}.danger{background:#d92d20}
+.filter-row{display:flex;gap:15px;margin-bottom:15px;flex-wrap:wrap}
+.filter-group{flex:1;min-width:220px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.admin{overflow:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">🏥 Etik Hastanesi</div><div class="sub">Danışmanlık ve Randevu Takip Sistemi</div></header>
+<main>
+<div class="card">
+<h2>Randevu Al</h2>
+<div id="notice" class="notice"></div>
+<form id="appointmentForm">
+<div class="grid">
+<div>
+  <label>Kayıt Yapan / Danışma</label>
+  <select id="desk" required>
+    <option value="Danışma 1">Danışma 1</option>
+    <option value="Danışma 2">Danışma 2</option>
+  </select>
+</div>
+<div>
+  <label>Doktor ve Branş</label>
+  <select id="doctor" required>
+    <option value="d1">Dr. Tarık İzbul — Genel Cerrahi (09:00-17:00)</option>
+    <option value="d2">Dr. Güven Erkal — Dahiliye (08:00-13:00)</option>
+    <option value="d3">Dr. İsmet Başar — Üroloji (09:00-17:00)</option>
+    <option value="d4">Dr. Adil Özyılkan — Oftalmoloji (09:00-17:00)</option>
+    <option value="d5">Dr. Tamer Öncül — Genel Cerrahi (09:00-17:00)</option>
+    <option value="d6">Dr. Kemal Tavukçu — Kadın Hastalıkları ve Doğum (09:00-17:00)</option>
+    <option value="d7">Dr. Mehmet Ali Yeşilada — Kulak Burun Boğaz (09:00-17:00)</option>
+    <option value="d8">Dr. Ferda Selçuk — Nöroloji (09:00-17:00)</option>
+    <option value="d9">Dr. Nurten — Dermatoloji (09:00-17:00)</option>
+    <option value="d10">Dr. Metin Morıs — Dahiliye (13:00-18:00)</option>
+    <option value="d11">Dr. Selin Haver — Ortopedi (09:00-17:00)</option>
+    <option value="d12">Dr. Ceyhun Erdoğan — Genel Cerrahi (09:00-17:00)</option>
+    <option value="d13">Dr. Huriye Alasya — Endokrinoloji (09:00-17:00)</option>
+  </select>
+</div>
+<div><label>Tarih</label><input id="date" type="date" required></div>
+<div class="full"><label>Müsait Saatler (20 Dakikalık Aralıklar)</label><div id="slots" class="slots"></div></div>
+<div>
+  <label>Kimlik Türü</label>
+  <select id="idType">
+    <option value="TC">T.C. Kimlik No</option>
+    <option value="KKTC">KKTC Kimlik No</option>
+    <option value="Pasaport">Pasaport No</option>
+  </select>
+</div>
+<div><label>Kimlik / Pasaport No</label><input id="tc" type="text" placeholder="Numarayı giriniz" required></div>
+<div><label>Hasta Adı Soyadı</label><input id="name" required minlength="3"></div>
+<div><label>Telefon</label><input id="phone" type="tel" placeholder="05XXXXXXXXX" required></div>
+<div>
+  <label>Muayene Türü</label>
+  <select id="examType">
+    <option value="İlk Muayene">İlk Muayene</option>
+    <option value="Kontrol Muayenesi">Kontrol Muayenesi</option>
+  </select>
+</div>
+<div><label>Randevu Nedeni / Not</label><input id="reason" placeholder="Örn: Rutin Kontrol"></div>
+<div class="full"><button type="submit">Randevuyu Onayla</button></div>
+</div>
+</form>
+</div>
+
+<div class="card admin">
+<h2>Yönetici Paneli (Gün ve Doktor Seçerek İncele)</h2>
+<div class="filter-row">
+  <div class="filter-group">
+    <label>İncelemek İstediğiniz Tarih:</label>
+    <input id="adminDateFilter" type="date">
+  </div>
+  <div class="filter-group">
+    <label>Doktor Seç:</label>
+    <select id="adminDoctorFilter">
+      <option value="TUMU">-- Tüm Doktorlar --</option>
+      <option value="d1">Dr. Tarık İzbul (Genel Cerrahi)</option>
+      <option value="d2">Dr. Güven Erkal (Dahiliye)</option>
+      <option value="d3">Dr. İsmet Başar (Üroloji)</option>
+      <option value="d4">Dr. Adil Özyılkan (Oftalmoloji)</option>
+      <option value="d5">Dr. Tamer Öncül (Genel Cerrahi)</option>
+      <option value="d6">Dr. Kemal Tavukçu (Kadın Hastalıkları ve Doğum)</option>
+      <option value="d7">Dr. Mehmet Ali Yeşilada (Kulak Burun Boğaz)</option>
+      <option value="d8">Dr. Ferda Selçuk (Nöroloji)</option>
+      <option value="d9">Dr. Nurten (Dermatoloji)</option>
+      <option value="d10">Dr. Metin Morıs (Dahiliye)</option>
+      <option value="d11">Dr. Selin Haver (Ortopedi)</option>
+      <option value="d12">Dr. Ceyhun Erdoğan (Genel Cerrahi)</option>
+      <option value="d13">Dr. Huriye Alasya (Endokrinoloji)</option>
+    </select>
+  </div>
+</div>
+<div class="actions">
+  <button id="printBtn" class="secondary">📋 Listeyi Yazdır</button>
+  <button id="exportBtn">📊 CSV İndir</button>
+  <button class="danger" id="clearBtn">Tümünü Sil</button>
+</div>
+<div style="overflow:auto"><table><thead><tr><th>Tarih</th><th>Saat</th><th>Danışma</th><th>Doktor</th><th>Muayene Türü</th><th>Kimlik Türü</th><th>No</th><th>Hasta</th><th>Telefon</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="appointments"></tbody></table></div>
+</div>
+</main>
+
+<script>
+const doctors = {
+ "d1": {name:"Dr. Tarık İzbul (Genel Cerrahi)", start:"09:00", end:"17:00"},
+ "d2": {name:"Dr. Güven Erkal (Dahiliye)", start:"08:00", end:"13:00"},
+ "d3": {name:"Dr. İsmet Başar (Üroloji)", start:"09:00", end:"17:00"},
+ "d4": {name:"Dr. Adil Özyılkan (Oftalmoloji)", start:"09:00", end:"17:00"},
+ "d5": {name:"Dr. Tamer Öncül (Genel Cerrahi)", start:"09:00", end:"17:00"},
+ "d6": {name:"Dr. Kemal Tavukçu (Kadın Hastalıkları ve Doğum)", start:"09:00", end:"17:00"},
+ "d7": {name:"Dr. Mehmet Ali Yeşilada (Kulak Burun Boğaz)", start:"09:00", end:"17:00"},
+ "d8": {name:"Dr. Ferda Selçuk (Nöroloji)", start:"09:00", end:"17:00"},
+ "d9": {name:"Dr. Nurten (Dermatoloji)", start:"09:00", end:"17:00"},
+ "d10": {name:"Dr. Metin Morıs (Dahiliye)", start:"13:00", end:"18:00"},
+ "d11": {name:"Dr. Selin Haver (Ortopedi)", start:"09:00", end:"17:00"},
+ "d12": {name:"Dr. Ceyhun Erdoğan (Genel Cerrahi)", start:"09:00", end:"17:00"},
+ "d13": {name:"Dr. Huriye Alasya (Endokrinoloji)", start:"09:00", end:"17:00"}
+};
+
+const allTimes = [];
+for (let h = 8; h <= 18; h++) {
+  for (let m = 0; m < 60; m += 20) {
+    if (h === 18 && m > 0) break;
+    let timeStr = String(h).padStart(2, '0') + ":" + String(m).padStart(2, '0');
+    allTimes.push(timeStr);
+  }
+}
+
+let selectedTime="";
+let data=JSON.parse(localStorage.getItem("etik_randevular")||"[]");
+const $=id=>document.getElementById(id);
+
+const today = new Date();
+const yyyy = today.getFullYear();
+const mm = String(today.getMonth() + 1).padStart(2, '0');
+const dd = String(today.getDate()).padStart(2, '0');
+const todayStr = `${yyyy}-${mm}-${dd}`;
+$("date").min = todayStr; 
+$("date").value = todayStr;
+$("adminDateFilter").value = todayStr;
+
+function renderSlots(){
+ selectedTime=""; 
+ const date=$("date").value; 
+ const docId=$("doctor").value;
+ const doc=doctors[docId];
+ 
+ $("slots").innerHTML="";
+ const validTimes = allTimes.filter(t => t >= doc.start && t < doc.end);
+
+ validTimes.forEach(t=>{
+  const taken=data.some(x=>x.date===date&&x.doctor===docId&&x.time===t&&x.status!=="İptal");
+  const b=document.createElement("button"); b.type="button"; b.className="slot"+(taken?" taken":""); b.textContent=t;
+  if(!taken)b.onclick=()=>{document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedTime=t};
+  $("slots").appendChild(b);
+ });
+}
+
+function renderTable(){
+ const selectedDateFilter = $("adminDateFilter").value;
+ const selectedDocFilter = $("adminDoctorFilter").value;
+ const tbody = $("appointments");
+ tbody.innerHTML = "";
+ 
+ const filteredData = data.filter(x => {
+   const matchesDate = (!selectedDateFilter || x.date === selectedDateFilter);
+   const matchesDoc = (selectedDocFilter === "TUMU" || x.doctor === selectedDocFilter);
+   return matchesDate && matchesDoc;
+ });
+
+ tbody.innerHTML = filteredData.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map((x)=>{
+  const realIndex = data.findIndex(d => d.id === x.id);
+  return `<tr><td>${x.date}</td><td>${x.time}</td><td><b>${x.desk || 'Danışma 1'}</b></td><td>${x.doctorName}</td><td>${x.examType || 'İlk Muayene'}</td><td>${x.idType || 'TC'}</td><td>${x.tc||'-'}</td><td>${x.name}</td><td>${x.phone}</td><td>${x.status}</td>
+  <td><button class="danger" onclick="cancelAppt(${realIndex})" ${x.status==="İptal"?"disabled":""}>İptal</button></td></tr>`;
+ }).join("");
+}
+
+function msg(text,ok=false){$("notice").textContent=text;$("notice").className="notice "+(ok?"success":"");$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",4000)}
+
+$("doctor").onchange=renderSlots;
+$("date").onchange=renderSlots;
+$("adminDoctorFilter").onchange=renderTable;
+$("adminDateFilter").onchange=renderTable;
+
+$("appointmentForm").onsubmit=e=>{
+ e.preventDefault(); 
+ if(!selectedTime) return msg("Lütfen bir saat seçin.");
+ 
+ const docId = $("doctor").value;
+ const doc = doctors[docId];
+ data.push({
+   id:Date.now(),
+   desk:$("desk").value,
+   date:$("date").value,
+   time:selectedTime,
+   doctor:docId,
+   doctorName:doc.name,
+   branch:doc.name.split('(')[1].replace(')',''),
+   examType:$("examType").value,
+   idType:$("idType").value,
+   tc:$("tc").value.trim(),
+   name:$("name").value.trim(),
+   phone:$("phone").value.trim(),
+   reason:$("reason").value.trim(),
+   status:"Onaylandı"
+ });
+ 
+ localStorage.setItem("etik_randevular",JSON.stringify(data)); 
+ e.target.reset(); 
+ $("date").value=todayStr; 
+ renderSlots(); 
+ renderTable(); 
+ msg("Randevunuz başarıyla oluşturuldu.",true);
+};
+
+window.cancelAppt=i=>{
+  if(confirm("Bu randevu iptal edilsin mi?")){
+    data[i].status="İptal";
+    localStorage.setItem("etik_randevular",JSON.stringify(data));
+    renderSlots();
+    renderTable();
+  }
+};
+
+$("clearBtn").onclick=()=>{
+  if(confirm("Tüm randevular silinsin mi?")){
+    data=[];
+    localStorage.removeItem("etik_randevular");
+    renderSlots();
+    renderTable();
+  }
+};
+
+$("printBtn").onclick=()=>window.print();
+
+$("exportBtn").onclick=()=>{
+ const rows=[["Tarih","Saat","Danışma","Doktor","Branş","Muayene Türü","Kimlik Türü","Kimlik/Pasaport No","Hasta","Telefon","Not","Durum"],...data.map(x=>[x.date,x.time,x.desk||"Danışma 1",x.doctorName,x.branch,x.examType||"İlk Muayene",x.idType||"TC",x.tc||"",x.name,x.phone,x.reason,x.status])];
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ a.download="etik-hastanesi-randevular.csv";
+ a.click();
+};
+
+renderSlots();
+renderTable();
+</script>
+</body>
+</html>
